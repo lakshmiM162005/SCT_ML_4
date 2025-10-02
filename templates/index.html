@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hand Gesture Recognition</title>
+    <style>
+        body { text-align:center; font-family:Arial; background:#e0f7fa; }
+        video { border:2px solid #006064; }
+        h2 { color:#004d40; }
+    </style>
+</head>
+<body>
+    <h2>Hand Gesture Recognition</h2>
+    <video id="video" width="400" height="300" autoplay></video>
+    <p id="gesture">Gesture: None</p>
+
+    <script>
+        const video = document.getElementById('video');
+        navigator.mediaDevices.getUserMedia({video:true})
+            .then(stream => video.srcObject = stream)
+            .catch(err => console.error(err));
+
+        setInterval(async () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video,0,0);
+            const data = canvas.toDataURL('image/jpeg');
+
+            const res = await fetch('/predict',{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({image:data})
+            });
+            const result = await res.json();
+            document.getElementById('gesture').innerText = "Gesture: "+result.gesture;
+        }, 200);
+    </script>
+</body>
+</html>
